@@ -1,19 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
-import { CheckCircle2, FileText, Sparkles, RefreshCw, Check, Clock, UserCheck, ShieldCheck } from 'lucide-react';
+import { useParams } from 'next/navigation';
+import { CheckCircle2, Sparkles, RefreshCw, UserCheck, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { generateVisualBriefAction, approveBriefAction } from '@/server/actions/briefs';
 import { createBrowserClient } from '@/lib/supabase/browser';
 import type { Brief, BriefApproval } from '@/types/database';
 
+type BriefWithApprovals = Brief & {
+  brief_approvals?: BriefApproval[];
+};
+
 export default function ProjectBriefPage() {
   const params = useParams<{ projectId: string }>();
-  const router = useRouter();
   const projectId = params.projectId;
 
   const [brief, setBrief] = useState<Brief | null>(null);
@@ -23,28 +26,44 @@ export default function ProjectBriefPage() {
   const [isApproving, setIsApproving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadBrief = async () => {
-    setLoading(true);
+  const fetchBriefData = useCallback(async () => {
     const supabase = createBrowserClient();
 
-    const { data: briefData } = (await supabase
+    const { data } = await supabase
       .from('briefs')
       .select('*, brief_approvals(*)')
       .eq('project_id', projectId)
       .order('version', { ascending: false })
       .limit(1)
-      .single()) as any;
+      .single();
 
+    return data as BriefWithApprovals | null;
+  }, [projectId]);
+
+  const loadBrief = useCallback(async () => {
+    setLoading(true);
+    const briefData = await fetchBriefData();
     if (briefData) {
       setBrief(briefData);
       setApprovals(briefData.brief_approvals || []);
     }
     setLoading(false);
-  };
+  }, [fetchBriefData]);
 
   useEffect(() => {
-    loadBrief();
-  }, [projectId]);
+    let active = true;
+    fetchBriefData().then((briefData) => {
+      if (!active) return;
+      if (briefData) {
+        setBrief(briefData);
+        setApprovals(briefData.brief_approvals || []);
+      }
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchBriefData]);
 
   const handleGenerateBrief = async () => {
     setIsGenerating(true);

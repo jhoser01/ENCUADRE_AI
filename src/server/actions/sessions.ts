@@ -57,7 +57,7 @@ export async function validateClientTokenAction(token: string): Promise<{
       studioName: profile?.studio_name || 'Estudio',
       status: session.status,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[validateClientTokenAction] error:', err);
     return { valid: false, error: 'Error al validar el enlace.' };
   }
@@ -173,8 +173,8 @@ export async function submitClientPreferencesAction(input: {
       score: alignment.score,
       level: alignment.level,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[submitClientPreferencesAction] error:', err);
-    return { success: false, error: err?.message || 'Error al procesar las preferencias.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al procesar las preferencias.' };
   }
 }

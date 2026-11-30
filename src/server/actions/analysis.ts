@@ -51,9 +51,9 @@ export async function analyzePortfolioImageAction(
     revalidatePath('/app/portfolio');
     revalidatePath('/app/style-dna');
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[analyzePortfolioImageAction] error:', err);
-    return { success: false, error: err?.message || 'Error al analizar la imagen.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al analizar la imagen.' };
   }
 }
 
@@ -82,8 +82,8 @@ export async function recalculateStyleDNAAction(): Promise<{ success: boolean; e
 
     revalidatePath('/app/style-dna');
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[recalculateStyleDNAAction] error:', err);
-    return { success: false, error: err?.message || 'Error al recalcular Style DNA.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al recalcular Style DNA.' };
   }
 }

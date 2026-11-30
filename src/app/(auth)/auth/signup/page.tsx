@@ -25,11 +25,12 @@ export default function SignupPage() {
         setError(result.error || 'Error al crear la cuenta.');
         setLoading(false);
       }
-    } catch (err: any) {
-      if (err?.message?.includes('NEXT_REDIRECT')) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : '';
+      if (message.includes('NEXT_REDIRECT')) {
         return; // Redirecting successfully
       }
-      setError(err?.message || 'Error al conectar con el servidor.');
+      setError(message || 'Error al conectar con el servidor.');
       setLoading(false);
     }
   };

@@ -11,9 +11,25 @@ import { approveBriefSchema } from '@/schemas';
 import * as briefRepo from '@/server/repositories/briefs';
 import * as alignmentRepo from '@/server/repositories/alignment';
 import * as projectRepo from '@/server/repositories/projects';
-import * as sessionRepo from '@/server/repositories/sessions';
 import { getAIProvider } from '@/lib/ai/provider';
-import type { Brief, ActorType } from '@/types/database';
+import type { Brief, ActorType, ClientAnswers, ImageFeatureVector } from '@/types/database';
+
+const DEFAULT_FEATURE_VECTOR: ImageFeatureVector = {
+  warmth: 0.5,
+  brightness: 0.5,
+  contrast: 0.5,
+  saturation: 0.5,
+  naturalLight: 0.5,
+  candidness: 0.5,
+  posedness: 0.5,
+  editorialness: 0.5,
+  documentaryness: 0.5,
+  intimacy: 0.5,
+  wideComposition: 0.5,
+  retouchLevel: 0.5,
+  emotionalIntensity: 0.5,
+  minimalism: 0.5,
+};
 
 export async function generateVisualBriefAction(
   projectId: string
@@ -45,14 +61,20 @@ export async function generateVisualBriefAction(
       .order('completed_at', { ascending: false })
       .limit(1);
 
-    const latestSession = sessions?.[0];
-    const clientAnswers = (latestSession as any)?.client_answers?.[0]?.answers || {};
-    const clientVector = (latestSession as any)?.preference_profiles?.[0]?.vector || {};
+    const latestSession = sessions?.[0] as
+      | {
+          client_answers?: Array<{ answers?: ClientAnswers }>;
+          preference_profiles?: Array<{ vector?: ImageFeatureVector }>;
+        }
+      | undefined;
+    const clientAnswers: ClientAnswers = latestSession?.client_answers?.[0]?.answers || {};
+    const clientVector: ImageFeatureVector =
+      latestSession?.preference_profiles?.[0]?.vector || DEFAULT_FEATURE_VECTOR;
 
     // Call AI provider to generate structured brief
     const ai = getAIProvider();
     const briefResult = await ai.generateBrief({
-      styleVector: styleProfile?.vector || ({} as any),
+      styleVector: styleProfile?.vector || DEFAULT_FEATURE_VECTOR,
       clientVector,
       alignmentScore: alignment.score,
       mismatches: alignment.mismatches,
@@ -74,9 +96,9 @@ export async function generateVisualBriefAction(
     revalidatePath(`/app/projects/${projectId}`);
     revalidatePath(`/app/projects/${projectId}/brief`);
     return { success: true, brief };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[generateVisualBriefAction] error:', err);
-    return { success: false, error: err?.message || 'Error al generar el Visual Brief.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al generar el Visual Brief.' };
   }
 }
 
@@ -96,8 +118,8 @@ export async function approveBriefAction(input: {
     });
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[approveBriefAction] error:', err);
-    return { success: false, error: err?.message || 'Error al registrar la aprobación.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al registrar la aprobación.' };
   }
 }

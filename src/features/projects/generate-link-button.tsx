@@ -25,8 +25,8 @@ export function GenerateLinkButton({ projectId }: { projectId: string }) {
       } else {
         setError(res.error || 'Error al generar enlace.');
       }
-    } catch (err: any) {
-      setError(err?.message || 'Error inesperado.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Error inesperado.');
     } finally {
       setLoading(false);
     }

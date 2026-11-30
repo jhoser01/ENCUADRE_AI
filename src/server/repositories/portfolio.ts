@@ -11,6 +11,23 @@ import type {
   AnalysisStatus,
 } from '@/types/database';
 
+type RawPortfolioImageRow = PortfolioImage & {
+  image_features?:
+    | Array<{ features?: ImageFeatureVector | null }>
+    | { features?: ImageFeatureVector | null }
+    | null;
+};
+
+function extractFeatures(
+  imageFeatures: RawPortfolioImageRow['image_features']
+): ImageFeatureVector | null {
+  if (!imageFeatures) return null;
+  if (Array.isArray(imageFeatures)) {
+    return imageFeatures[0]?.features ?? null;
+  }
+  return imageFeatures.features ?? null;
+}
+
 export async function getPortfolioImagesByOwner(
   supabase: SupabaseClient,
   ownerId: string
@@ -23,9 +40,9 @@ export async function getPortfolioImagesByOwner(
 
   if (error) throw error;
 
-  return (data || []).map((img: any) => ({
+  return ((data || []) as RawPortfolioImageRow[]).map((img) => ({
     ...img,
-    features: img.image_features?.[0]?.features || img.image_features?.features || null,
+    features: extractFeatures(img.image_features),
   }));
 }
 
@@ -145,8 +162,8 @@ export async function getCompletedFeatureVectors(
   if (error) throw error;
 
   const vectors: ImageFeatureVector[] = [];
-  for (const row of data || []) {
-    const f = (row as any).image_features?.features || (row as any).image_features?.[0]?.features;
+  for (const row of (data || []) as Array<Pick<RawPortfolioImageRow, 'image_features'>>) {
+    const f = extractFeatures(row.image_features);
     if (f) vectors.push(f);
   }
 

@@ -26,12 +26,13 @@ export default function LoginPage() {
         setError(result.error || 'Error al iniciar sesión.');
         setLoading(false);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Next.js redirect() throws a NEXT_REDIRECT error which is caught by Next.js router
-      if (err?.message?.includes('NEXT_REDIRECT')) {
+      const message = err instanceof Error ? err.message : '';
+      if (message.includes('NEXT_REDIRECT')) {
         return; // Redirecting successfully
       }
-      setError(err?.message || 'Error al conectar con el servidor.');
+      setError(message || 'Error al conectar con el servidor.');
       setLoading(false);
     }
   };
