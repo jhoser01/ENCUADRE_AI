@@ -43,9 +43,9 @@ export async function createProjectAction(formData: {
     revalidatePath('/app');
     revalidatePath('/app/projects');
     return { success: true, project };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[createProjectAction] error:', err);
-    return { success: false, error: err?.message || 'Error al crear el proyecto.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al crear el proyecto.' };
   }
 }
 
@@ -110,8 +110,8 @@ export async function generateClientLinkAction(input: {
       qrCodeDataUrl,
       expiresAt,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[generateClientLinkAction] error:', err);
-    return { success: false, error: err?.message || 'Error al generar enlace seguro.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al generar enlace seguro.' };
   }
 }

@@ -6,12 +6,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
   ClientSession,
-  PairwiseChoice,
   ClientAnswers,
   PreferenceProfile,
   ImageFeatureVector,
   SessionStatus,
+  Project,
 } from '@/types/database';
+
+export type SessionProjectWithProfile = Project & {
+  profiles?: {
+    display_name?: string | null;
+    studio_name?: string | null;
+  } | null;
+};
 
 export async function createClientSession(
   supabase: SupabaseClient,
@@ -37,7 +44,7 @@ export async function createClientSession(
 export async function getSessionByTokenHash(
   supabase: SupabaseClient,
   tokenHash: string
-): Promise<(ClientSession & { projects?: any }) | null> {
+): Promise<(ClientSession & { projects?: SessionProjectWithProfile | null }) | null> {
   const { data: session, error } = await supabase
     .from('client_sessions')
     .select('*, projects(*)')
@@ -62,7 +69,7 @@ export async function getSessionByTokenHash(
     }
   }
 
-  return session as unknown as ClientSession & { projects?: any };
+  return session as unknown as ClientSession & { projects?: SessionProjectWithProfile | null };
 }
 
 export async function updateSessionStatus(

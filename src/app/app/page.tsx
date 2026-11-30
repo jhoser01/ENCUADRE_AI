@@ -2,12 +2,14 @@ import React from 'react';
 import Link from 'next/link';
 import { Plus, FolderKanban, Clock, FileCheck, Target, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { ProjectCard } from '@/features/projects/project-card';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { createServerClient } from '@/lib/supabase/server';
 import * as projectRepo from '@/server/repositories/projects';
-import type { Project } from '@/types/database';
+import type { Client, Project } from '@/types/database';
+
+type ProjectWithClient = Project & { clients?: Client | null };
 
 export const dynamic = 'force-dynamic';
 
@@ -15,13 +17,18 @@ export default async function DashboardPage() {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  let projects: Project[] = [];
+  let projects: ProjectWithClient[] = [];
   let profileName = 'Fotógrafo';
 
   if (user) {
-    projects = await projectRepo.getProjectsByOwner(supabase, user.id);
-    const { data: profile } = (await supabase.from('profiles').select('display_name').eq('id', user.id).single()) as any;
-    if (profile?.display_name) profileName = profile.display_name;
+    projects = (await projectRepo.getProjectsByOwner(supabase, user.id)) as ProjectWithClient[];
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('display_name')
+      .eq('id', user.id)
+      .single();
+    const typedProfile = profile as { display_name?: string | null } | null;
+    if (typedProfile?.display_name) profileName = typedProfile.display_name;
   }
 
   // Calculate dashboard stats
@@ -131,7 +138,7 @@ export default async function DashboardPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {projects.slice(0, 6).map((project) => (
-              <ProjectCard key={project.id} project={project as any} />
+              <ProjectCard key={project.id} project={project} />
             ))}
           </div>
         )}

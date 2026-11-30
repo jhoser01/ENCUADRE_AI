@@ -42,8 +42,11 @@ export function calculatePreferenceVector(
       documentaryness: 0.5, intimacy: 0.5, wideComposition: 0.5,
       retouchLevel: 0.5, emotionalIntensity: 0.5, minimalism: 0.5,
     };
-    const defaultConfidence: Record<keyof ImageFeatureVector, number> = {} as any;
-    for (const key of FEATURE_KEYS) defaultConfidence[key] = 0;
+    const defaultConfidence: Record<keyof ImageFeatureVector, number> = {
+      warmth: 0, brightness: 0, contrast: 0, saturation: 0, naturalLight: 0,
+      candidness: 0, posedness: 0, editorialness: 0, documentaryness: 0,
+      intimacy: 0, wideComposition: 0, retouchLevel: 0, emotionalIntensity: 0, minimalism: 0,
+    };
 
     return {
       vector: defaultVector,
@@ -100,7 +103,11 @@ export function calculatePreferenceVector(
 
   const totalChoices = choices.length;
   const vector: ImageFeatureVector = { ...baseline };
-  const confidence: Record<keyof ImageFeatureVector, number> = {} as any;
+  const confidence: Record<keyof ImageFeatureVector, number> = {
+    warmth: 0, brightness: 0, contrast: 0, saturation: 0, naturalLight: 0,
+    candidness: 0, posedness: 0, editorialness: 0, documentaryness: 0,
+    intimacy: 0, wideComposition: 0, retouchLevel: 0, emotionalIntensity: 0, minimalism: 0,
+  };
 
   for (const key of FEATURE_KEYS) {
     const rawDirectAvg = selectedAccum[key] / (totalChoices * 1.15);

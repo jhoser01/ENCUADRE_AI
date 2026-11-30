@@ -29,17 +29,14 @@ const NAV_ITEMS = [
   { label: 'Ajustes', href: '/app/settings/profile', icon: Settings },
 ];
 
-export function StudioLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const handleSignOut = async () => {
-    const supabase = createBrowserClient();
-    await supabase.auth.signOut();
-    window.location.href = '/auth/login';
-  };
-
-  const NavLinks = () => (
+function NavLinks({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  return (
     <nav className="flex-1 space-y-1.5 px-3 py-4">
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
@@ -52,7 +49,7 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
           <Link
             key={item.href}
             href={item.href}
-            onClick={() => setMobileOpen(false)}
+            onClick={onNavigate}
             className={cn(
               'flex items-center gap-3.5 px-4 py-3 rounded-md text-sm font-medium transition-all duration-150',
               isActive
@@ -67,6 +64,17 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
       })}
     </nav>
   );
+}
+
+export function StudioLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    const supabase = createBrowserClient();
+    await supabase.auth.signOut();
+    window.location.href = '/auth/login';
+  };
 
   return (
     <div className="flex h-screen bg-[#080714] text-[#F7F7FB] overflow-hidden">
@@ -78,7 +86,7 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Navigation */}
-        <NavLinks />
+        <NavLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
 
         {/* Bottom CTA & Signout */}
         <div className="p-4 border-t border-[#7C3DFF]/10 space-y-3">
@@ -113,7 +121,7 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
                 <X className="h-6 w-6" />
               </button>
             </div>
-            <NavLinks />
+            <NavLinks pathname={pathname} onNavigate={() => setMobileOpen(false)} />
             <div className="pt-4 border-t border-[#7C3DFF]/10 space-y-3">
               <Button asChild variant="primary" className="w-full justify-center gap-2">
                 <Link href="/app/projects/new" onClick={() => setMobileOpen(false)}>

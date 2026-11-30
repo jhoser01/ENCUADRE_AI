@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { submitClientPreferencesAction } from '@/server/actions/sessions';
+import type { PairwiseChoiceResult } from '@/features/client-session/pairwise-selector';
 import type { ClientAnswers } from '@/types/database';
 
 const LOCATIONS = [
@@ -42,7 +42,7 @@ export default function ClientQuestionsPage() {
 
     try {
       // Retrieve stored choices from sessionStorage
-      let choices: any[] = [];
+      let choices: PairwiseChoiceResult[] = [];
       if (typeof window !== 'undefined') {
         const stored = sessionStorage.getItem(`encuadre_choices_${token}`);
         if (stored) {
@@ -80,8 +80,8 @@ export default function ClientQuestionsPage() {
         setError(res.error || 'Error al enviar tus respuestas.');
         setIsSubmitting(false);
       }
-    } catch (err: any) {
-      setError(err?.message || 'Ocurrió un error al procesar tu solicitud.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Ocurrió un error al procesar tu solicitud.');
       setIsSubmitting(false);
     }
   };

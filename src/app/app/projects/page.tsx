@@ -6,6 +6,9 @@ import { ProjectCard } from '@/features/projects/project-card';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { createServerClient } from '@/lib/supabase/server';
 import * as projectRepo from '@/server/repositories/projects';
+import type { Client, Project } from '@/types/database';
+
+type ProjectWithClient = Project & { clients?: Client | null };
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +16,7 @@ export default async function ProjectsListPage() {
   const supabase = await createServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  const projects = user ? await projectRepo.getProjectsByOwner(supabase, user.id) : [];
+  const projects = (user ? await projectRepo.getProjectsByOwner(supabase, user.id) : []) as ProjectWithClient[];
 
   return (
     <div className="space-y-6">
@@ -46,7 +49,7 @@ export default async function ProjectsListPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {projects.map((project) => (
-            <ProjectCard key={project.id} project={project as any} />
+            <ProjectCard key={project.id} project={project} />
           ))}
         </div>
       )}

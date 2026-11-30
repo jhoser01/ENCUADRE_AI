@@ -68,16 +68,17 @@ export async function uploadPortfolioImageAction(
     );
 
     // Update storage paths
-    await (supabase.from('portfolio_images') as any)
-      .update({ storage_path: storagePath, thumbnail_path: thumbnailPath })
+    await supabase
+      .from('portfolio_images')
+      .update({ storage_path: storagePath, thumbnail_path: thumbnailPath } as never)
       .eq('id', imageRecord.id);
 
     revalidatePath('/app/portfolio');
     revalidatePath('/app/style-dna');
 
     return { success: true, imageId: imageRecord.id };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[uploadPortfolioImageAction] error:', err);
-    return { success: false, error: err?.message || 'Error al subir y optimizar la imagen.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al subir y optimizar la imagen.' };
   }
 }
