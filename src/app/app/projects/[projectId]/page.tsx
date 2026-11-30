@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { User, Calendar, QrCode, Sparkles, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { User, Calendar, CheckCircle2, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -27,6 +27,7 @@ export default async function ProjectSummaryPage({
 
   const project = await projectRepo.getProjectById(supabase, projectId, user?.id);
   if (!project) notFound();
+  const projectClient = (project as typeof project & { clients?: { name: string; email?: string | null } | null }).clients;
 
   const alignment = await alignmentRepo.getAlignmentResult(supabase, projectId);
   const brief = await briefRepo.getLatestBrief(supabase, projectId);
@@ -84,14 +85,14 @@ export default async function ProjectSummaryPage({
               <CardTitle className="text-base font-semibold">Detalles de la sesión</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
-              {(project as any).clients && (
+              {projectClient && (
                 <div className="flex items-start gap-3">
                   <User className="h-4 w-4 text-[#7C3DFF] mt-0.5" />
                   <div>
                     <p className="text-xs text-[#A9A7B7]">Cliente asignado</p>
-                    <p className="font-medium text-white">{(project as any).clients.name}</p>
-                    {(project as any).clients.email && (
-                      <p className="text-xs text-[#A9A7B7]">{(project as any).clients.email}</p>
+                    <p className="font-medium text-white">{projectClient.name}</p>
+                    {projectClient.email && (
+                      <p className="text-xs text-[#A9A7B7]">{projectClient.email}</p>
                     )}
                   </div>
                 </div>

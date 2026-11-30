@@ -99,7 +99,7 @@ export async function recordApproval(
     .select('actor_type')
     .eq('brief_id', approvalData.brief_id);
 
-  const actors = (allApprovals || []).map((a: any) => a.actor_type);
+  const actors = ((allApprovals || []) as Array<{ actor_type: ActorType }>).map((a) => a.actor_type);
   if (actors.includes('photographer') && actors.includes('client')) {
     await supabase
       .from('briefs')

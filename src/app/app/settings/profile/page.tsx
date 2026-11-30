@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { User, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
@@ -20,11 +20,17 @@ export default function ProfileSettingsPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
-      const { data: profile } = (await supabase
+      const { data: profileData } = await supabase
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .single()) as any;
+        .single();
+
+      const profile = profileData as {
+        display_name?: string | null;
+        studio_name?: string | null;
+        timezone?: string | null;
+      } | null;
 
       if (profile) {
         setDisplayName(profile.display_name || '');
@@ -51,7 +57,7 @@ export default function ProfileSettingsPage() {
           studio_name: studioName,
           timezone,
           updated_at: new Date().toISOString(),
-        } as any);
+        } as never);
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     }

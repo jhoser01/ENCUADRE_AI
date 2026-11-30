@@ -1,14 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
-import { CheckCircle2, ShieldCheck, Heart, Sparkles, Check, Clock } from 'lucide-react';
+import { ShieldCheck, Check, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { approveBriefAction } from '@/server/actions/briefs';
 import { createBrowserClient } from '@/lib/supabase/browser';
 import { LoadingSpinner } from '@/components/feedback/loading-spinner';
 import type { Brief, BriefApproval } from '@/types/database';
+
+type BriefWithApprovals = Brief & {
+  brief_approvals?: BriefApproval[];
+};
 
 export default function ClientBriefApprovalPage() {
   const params = useParams<{ token: string }>();
@@ -20,37 +24,56 @@ export default function ClientBriefApprovalPage() {
   const [isApproving, setIsApproving] = useState(false);
   const [justApproved, setJustApproved] = useState(false);
 
-  const loadBrief = async () => {
-    setLoading(true);
+  const fetchBriefData = useCallback(async () => {
     const supabase = createBrowserClient();
 
     // Fetch latest brief through session
-    const { data: session } = (await supabase
+    const { data: sessionData } = await supabase
       .from('client_sessions')
       .select('project_id')
       .limit(1)
-      .single()) as any;
+      .single();
+
+    const session = sessionData as { project_id?: string } | null;
 
     if (session?.project_id) {
-      const { data: briefData } = (await supabase
+      const { data: briefData } = await supabase
         .from('briefs')
         .select('*, brief_approvals(*)')
         .eq('project_id', session.project_id)
         .order('version', { ascending: false })
         .limit(1)
-        .single()) as any;
+        .single();
 
+      return briefData as BriefWithApprovals | null;
+    }
+    return null;
+  }, []);
+
+  const loadBrief = useCallback(async () => {
+    setLoading(true);
+    const briefData = await fetchBriefData();
+    if (briefData) {
+      setBrief(briefData);
+      setApprovals(briefData.brief_approvals || []);
+    }
+    setLoading(false);
+  }, [fetchBriefData]);
+
+  useEffect(() => {
+    let active = true;
+    fetchBriefData().then((briefData) => {
+      if (!active) return;
       if (briefData) {
         setBrief(briefData);
         setApprovals(briefData.brief_approvals || []);
       }
-    }
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadBrief();
-  }, [token]);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [token, fetchBriefData]);
 
   const handleClientApprove = async () => {
     if (!brief) return;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Users, Mail, Phone, FolderKanban } from 'lucide-react';
+import { Users, Mail, Phone } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { createServerClient } from '@/lib/supabase/server';
@@ -35,7 +35,8 @@ export default async function ClientsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {clients.map((client) => {
-            const projectCount = (client as any).projects?.length || 0;
+            const clientWithProjects = client as typeof client & { projects?: unknown[] };
+            const projectCount = clientWithProjects.projects?.length || 0;
             return (
               <Card key={client.id} className="bg-[#100A2E] border-[#7C3DFF]/20">
                 <CardHeader className="pb-3">

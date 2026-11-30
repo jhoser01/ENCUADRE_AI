@@ -38,9 +38,9 @@ export async function loginAction(formData: FormData): Promise<AuthActionResult>
     if (!data.user) {
       return { success: false, error: 'No se pudo iniciar sesión. Intenta nuevamente.' };
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[loginAction] Unexpected error:', err);
-    return { success: false, error: err?.message || 'Error de conexión con el servidor.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error de conexión con el servidor.' };
   }
 
   // Redirect to studio on success
@@ -83,9 +83,9 @@ export async function signupAction(formData: FormData): Promise<AuthActionResult
     if (!data.user) {
       return { success: false, error: 'No se pudo completar el registro.' };
     }
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[signupAction] Unexpected error:', err);
-    return { success: false, error: err?.message || 'Error de conexión al registrar cuenta.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error de conexión al registrar cuenta.' };
   }
 
   redirect('/app');

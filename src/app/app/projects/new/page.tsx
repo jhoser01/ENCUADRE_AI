@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-import { ArrowLeft, Check, Copy, QrCode, Sparkles, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
@@ -122,8 +121,8 @@ export default function NewProjectWizardPage() {
       } else {
         setError(linkRes.error || 'Error al generar enlace seguro.');
       }
-    } catch (err: any) {
-      setError(err?.message || 'Ocurrió un error inesperado.');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Ocurrió un error inesperado.');
     } finally {
       setIsSubmitting(false);
     }
@@ -149,7 +148,7 @@ export default function NewProjectWizardPage() {
       <div className="flex items-center justify-between">
         <button
           onClick={() => {
-            if (step > 1 && step < 4) setStep((step - 1) as any);
+            if (step > 1 && step < 4) setStep((step - 1) as 1 | 2 | 3 | 4);
             else router.push('/app/projects');
           }}
           className="inline-flex items-center gap-1.5 text-xs text-[#A9A7B7] hover:text-white transition-colors"

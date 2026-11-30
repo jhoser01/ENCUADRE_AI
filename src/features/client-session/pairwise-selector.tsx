@@ -28,7 +28,7 @@ export function PairwiseSelector({ pairs, onComplete }: PairwiseSelectorProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [choices, setChoices] = useState<PairwiseChoiceResult[]>([]);
   const [selectedInCurrent, setSelectedInCurrent] = useState<'left' | 'right' | null>(null);
-  const [startTime, setStartTime] = useState<number>(Date.now());
+  const [startTime, setStartTime] = useState<number>(() => Date.now());
 
   if (!pairs || pairs.length === 0) {
     return (

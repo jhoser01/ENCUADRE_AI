@@ -30,15 +30,21 @@ export default function ClientPreferencesPage() {
       const supabase = createBrowserClient();
 
       // Fetch images
-      const { data: images } = (await supabase
+      const { data: imagesData } = await supabase
         .from('portfolio_images')
         .select('id, storage_path, category')
-        .limit(16)) as any;
+        .limit(16);
+
+      const images = imagesData as Array<{
+        id: string;
+        storage_path: string;
+        category?: string | null;
+      }> | null;
 
       let items: PairwiseItem[] = [];
 
       if (images && images.length >= 2) {
-        items = images.map((img: any) => ({
+        items = images.map((img) => ({
           id: img.id,
           url: supabase.storage.from('portfolio').getPublicUrl(img.storage_path).data.publicUrl,
           category: img.category || undefined,

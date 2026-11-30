@@ -29,8 +29,8 @@ export async function createClientAction(formData: {
     revalidatePath('/app/clients');
     revalidatePath('/app/projects/new');
     return { success: true, client };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('[createClientAction] error:', err);
-    return { success: false, error: err?.message || 'Error al crear el cliente.' };
+    return { success: false, error: err instanceof Error ? err.message : 'Error al crear el cliente.' };
   }
 }
